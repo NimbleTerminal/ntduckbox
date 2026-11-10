@@ -3,18 +3,13 @@ module nimbleterminal.dev/ntduckbox
 go 1.26.0
 
 require (
-	github.com/Query-farm-haybarn/haybarn-go/v2 v2.10506.0
+	github.com/Query-farm-haybarn/haybarn-go/v2 v2.20000.0-rc.11
 	github.com/duckdb/duckdb-go/v2 v2.20000.0
 	github.com/mark3labs/mcp-go v1.5.0
 )
 
 require (
-	github.com/Query-farm-haybarn/haybarn-go-bindings v0.10506.0 // indirect
-	github.com/Query-farm-haybarn/haybarn-go-bindings/lib/darwin-amd64 v0.10506.0 // indirect
-	github.com/Query-farm-haybarn/haybarn-go-bindings/lib/darwin-arm64 v0.10506.0 // indirect
-	github.com/Query-farm-haybarn/haybarn-go-bindings/lib/linux-amd64 v0.10506.0 // indirect
-	github.com/Query-farm-haybarn/haybarn-go-bindings/lib/linux-arm64 v0.10506.0 // indirect
-	github.com/Query-farm-haybarn/haybarn-go-bindings/lib/windows-amd64 v0.10506.0 // indirect
+	github.com/Query-farm-haybarn/haybarn-go-bindings v0.20000.0-rc.11 // indirect
 	github.com/apache/arrow-go/v18 v18.8.0 // indirect
 	github.com/duckdb/duckdb-go-bindings v0.20000.0 // indirect
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
@@ -37,4 +32,8 @@ require (
 	golang.org/x/exp v0.0.0-20261106192419-47ce03d25ef0 // indirect
 	golang.org/x/sys v0.49.0 // indirect
 	golang.org/x/text v0.43.0 // indirect
+	haybarn-extensions.query.farm/go/libhaybarn/darwin-arm64 v0.20000.0-rc.11 // indirect
+	haybarn-extensions.query.farm/go/libhaybarn/linux-amd64 v0.20000.0-rc.11 // indirect
+	haybarn-extensions.query.farm/go/libhaybarn/linux-arm64 v0.20000.0-rc.11 // indirect
+	haybarn-extensions.query.farm/go/libhaybarn/windows-amd64 v0.20000.0-rc.11 // indirect
 )

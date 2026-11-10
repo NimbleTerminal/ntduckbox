@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Unreleased
+
+ * Pin the Haybarn engine to the 2.0 line (`v2.20000.0-rc.11`, built from DuckDB 2.0.0) so both builds run the same DuckDB major: database files now interoperate between the default and Haybarn builds, and the `enable_profiling()` / `enable_logging()` session-setting divergence present on the older Haybarn 1.5.x line is gone (both engines now reject them under `lock_configuration`). This is a deliberate pre-release pin for engine parity and should move to a stable `v2.20000.0` tag once published. The 2.0 line relocates the native library bindings to `haybarn-extensions.query.farm/go/libhaybarn/*`.
+ * Add `TestSandboxFunctionGates` and `TestCheckpointCannotWrite` regression tests pinning that additional file readers (`read_blob`, `read_json`, `read_json_auto`, `read_ndjson`, `parquet_metadata`, `parquet_schema`), external-resource table functions (`copy_database`, `create_external_resource`, `register_external_resource`, `add_parquet_key`), and session-setting mutators cannot reach the sandbox boundary, and that `checkpoint()` (a `STATEMENT_TYPE_SELECT` table function) cannot write to a read-only or in-memory database.
+
 ## v0.3.0 (2026-11-08)
 
  * Start `QueryTimeout` after acquiring the pooled connection so queued queries are not penalized by an earlier slow query's execution time, and strip the engine's multi-line `INTERRUPT Error` suffix from timed-out or canceled query errors.

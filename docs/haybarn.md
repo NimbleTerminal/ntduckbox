@@ -146,44 +146,45 @@ version as `MAJOR MINOR PATCH` with two digits each for minor and patch.
 | Driver | Pinned | Engine |
 | --- | --- | --- |
 | `github.com/duckdb/duckdb-go/v2` | `v2.20000.0` | DuckDB 2.0.0 |
-| `github.com/Query-farm-haybarn/haybarn-go/v2` | `v2.10506.0` | Haybarn 1.5.6, built from DuckDB 1.5.6 |
+| `github.com/Query-farm-haybarn/haybarn-go/v2` | `v2.20000.0-rc.11` | Haybarn 2.0.0, built from DuckDB 2.0.0 |
 
-Dependabot opens pull requests for both drivers weekly. To upgrade by hand:
+The Haybarn pin tracks the 2.0 line so both engines run DuckDB 2.0.0 with the
+same storage version and settings behavior. Haybarn 2.0 is currently a release
+candidate; this is a deliberate pre-release pin to keep engine parity with the
+default build, and it should move to a stable `v2.20000.0` tag as soon as one is
+published. The 2.0 line relocates the native library bindings from
+`github.com/Query-farm-haybarn/haybarn-go-bindings/lib/*` to
+`haybarn-extensions.query.farm/go/libhaybarn/*`, which `go mod tidy` records as
+the indirect `require` lines above.
+
+Dependabot opens pull requests for both drivers weekly. To move the pin by hand
+(for example to a newer RC or to the stable 2.0 tag once it ships):
 
 ```sh
-go get github.com/Query-farm-haybarn/haybarn-go/v2@v2.10506.0
+go get github.com/Query-farm-haybarn/haybarn-go/v2@v2.20000.0
 go mod tidy
 GOFLAGS=-tags=haybarn task ci
 ```
 
-Run the preflight under both engines after any upgrade. Prefer stable tags;
-Haybarn also publishes release candidates such as `v2.20000.0-rc.5` for its
-2.0 line, which this project does not pin until they are final.
+Run the preflight under both engines after any upgrade.
 
 ## Database file compatibility
 
 Each engine reads database files written by its own storage version or an
-older one, never a newer one. Because the two pinned engines are a major version
-apart, this matters:
+older one, never a newer one. Both pinned engines are now DuckDB 2.0.0, so their
+database files interoperate:
 
 | File written by | Opens under default build | Opens under Haybarn build |
 | --- | --- | --- |
-| DuckDB 2.0.0 (default build) | yes | no |
-| Haybarn 1.5.6 or DuckDB 1.5.x | yes | yes |
+| DuckDB 2.0.0 (default build) | yes | yes |
+| Haybarn 2.0.0 | yes | yes |
+| DuckDB 1.5.x / Haybarn 1.5.x | yes | yes |
 
-Opening a 2.0.0 file with the Haybarn build fails at `Open` with an error like:
-
-```
-IO Error: Trying to read a database file with version number 69, but we can
-only read versions between 64 and 68.
-```
-
-Options when that happens:
-
-- Create or export the file with a 1.5.x engine, for example by running the
-  preparation step with the Haybarn CLI or with the Haybarn build of a writer.
-- Wait for the Haybarn 2.0 line and bump the pin.
-- Use the default build for that database.
+A newer storage version than the linked engine still fails at `Open` with an
+error like `Trying to read a database file with version number N, but we can
+only read versions between ...`. This is why the two pins are kept on the same
+DuckDB major: if the Haybarn pin ever lags the default build by a major version,
+a file written by the default build would stop opening under the Haybarn build.
 
 CSV and Parquet files are unaffected; both engines read them identically.
 
@@ -198,6 +199,19 @@ engine.
 
 Setting names and defaults are the same. The `TestLockedSettings` test asserts
 every security setting under both engines.
+
+A few feature-toggle pragmas are also exposed as table functions callable inside
+a `SELECT` (for example `SELECT * FROM enable_profiling()` or
+`enable_logging()`). These are `STATEMENT_TYPE_SELECT`, so they pass the
+single-`SELECT` check, and both pinned DuckDB 2.0.0 engines reject them with
+`Cannot change configuration option ... the configuration has been locked`.
+(On the older Haybarn 1.5.x line these toggles instead changed a non-critical
+session setting; moving the pin to the 2.0 line removed that divergence.)
+`TestSandboxFunctionGates` guards the invariant that holds on any engine: these
+pragmas cannot reach a security-critical setting, so `enable_external_access`
+stays `false` and file, network, extension, and write access remain denied.
+There is no pragma or scalar-function form of `enable_external_access`,
+`allowed_directories`, `disabled_filesystems`, or `lock_configuration`.
 
 ## Security reporting
 
