@@ -557,7 +557,9 @@ func TestAttachAndIsolation(t *testing.T) {
 		_, err = db.pool.Exec(q)
 		assertEngineError(t, err, engineErrorPermission, "Cannot access")
 	}
-	for _, dest := range []string{basePath, secretCSV, filepath.Join(baseDir, "new.csv")} {
+	_, err = db.pool.Exec("COPY (SELECT 1) TO " + literal(basePath))
+	assertEngineError(t, err, engineErrorBinder, "file belongs to an attached database")
+	for _, dest := range []string{secretCSV, filepath.Join(baseDir, "new.csv")} {
 		_, err := db.pool.Exec("COPY (SELECT 1) TO " + literal(dest))
 		assertEngineError(t, err, engineErrorPermission, "Cannot access")
 	}
@@ -1432,8 +1434,6 @@ func TestValuesMetadataAndNanosecondTimestamps(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// TIMESTAMP_NS is supported by both DuckDB 2.0 and Haybarn 1.5.x;
-	// TIMESTAMPTZ_NS is additionally tested below when Engine == "duckdb".
 	_, err = seed.Exec(`COPY (
 		SELECT
 			'EQUS.MINI' AS dataset,
@@ -1511,25 +1511,23 @@ func TestValuesMetadataAndNanosecondTimestamps(t *testing.T) {
 		t.Fatalf("got %s, want %s", got, want)
 	}
 
-	if Engine == "duckdb" {
-		tzPath := filepath.Join(dir, "bbo_tz.parquet")
-		seedTZ, err := sql.Open("duckdb", "")
-		if err != nil {
-			t.Fatal(err)
-		}
-		if _, err := seedTZ.Exec(`COPY (SELECT TIMESTAMPTZ_NS '2023-11-14 22:13:20.123456789Z' AS ts_event) TO ` + literal(tzPath) + ` (FORMAT PARQUET)`); err != nil {
-			seedTZ.Close()
-			t.Fatal(err)
-		}
-		if err := seedTZ.Close(); err != nil {
-			t.Fatal(err)
-		}
-		if err := db.SetParquetViews(ctx, map[string]string{"raw_bbo": pqPath, "tz_bbo": tzPath}); err != nil {
-			t.Fatal(err)
-		}
-		if err := db.Validate(ctx, "SELECT * FROM tz_bbo WHERE ts_event >= TIMESTAMPTZ '2020-01-01 00:00:00Z'"); !errors.Is(err, ErrBinder) {
-			t.Fatalf("expected TIMESTAMPTZ_NS vs TIMESTAMPTZ comparison to fail with ErrBinder, got %v", err)
-		}
+	tzPath := filepath.Join(dir, "bbo_tz.parquet")
+	seedTZ, err := sql.Open("duckdb", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := seedTZ.Exec(`COPY (SELECT TIMESTAMPTZ_NS '2023-11-14 22:13:20.123456789Z' AS ts_event) TO ` + literal(tzPath) + ` (FORMAT PARQUET)`); err != nil {
+		seedTZ.Close()
+		t.Fatal(err)
+	}
+	if err := seedTZ.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.SetParquetViews(ctx, map[string]string{"raw_bbo": pqPath, "tz_bbo": tzPath}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := db.Query(ctx, "SELECT count(*) AS n FROM tz_bbo WHERE ts_event > TIMESTAMPTZ '2023-11-14 22:13:20.123456Z'"); err != nil || got != "n\n1\n" {
+		t.Fatalf("mixed-precision timestamp comparison: %q, %v", got, err)
 	}
 }
 
@@ -1616,11 +1614,9 @@ func TestTimeZoneCalendarAndJSONTimestamps(t *testing.T) {
 		t.Fatalf("UTC JSONColumnar: got %s", gotCol)
 	}
 
-	if Engine == "duckdb" {
-		gotNS, err := dbUTC.QueryFormat(ctx, `SELECT TIMESTAMPTZ_NS '2026-09-01 08:01:42.622909564Z' AS tstz_ns`, JSONRows)
-		if err != nil || gotNS != `[{"tstz_ns":"2026-09-01T08:01:42.622909564Z"}]` {
-			t.Fatalf("UTC TIMESTAMPTZ_NS JSONRows: %s %v", gotNS, err)
-		}
+	gotNS, err := dbUTC.QueryFormat(ctx, `SELECT TIMESTAMPTZ_NS '2026-09-01 08:01:42.622909564Z' AS tstz_ns`, JSONRows)
+	if err != nil || gotNS != `[{"tstz_ns":"2026-09-01T08:01:42.622909564Z"}]` {
+		t.Fatalf("UTC TIMESTAMPTZ_NS JSONRows: %s %v", gotNS, err)
 	}
 
 	dbNY := openTest(t, Options{TimeZone: "America/New_York"})

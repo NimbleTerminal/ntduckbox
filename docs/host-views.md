@@ -47,11 +47,11 @@ and view-binding mechanics rule that combination out:
    file produced by `A` would either have to copy the 19 MB base tables on every
    inventory reload or reopen `*DB` (invalidating long-lived consumers such as
    `RegisterTools` on an MCP server).
-4. **Cross-engine file format compatibility.** The default build links DuckDB
-   2.0.0 (storage version 69) while `-tags haybarn` links Haybarn 1.5.6 (storage
-   versions 64–68). Writing a `.duckdb` file in `A` under the default build
-   produces a file that the Haybarn build cannot open, whereas attaching an
-   existing 1.5.x base file read-only (`D`) works under both engines.
+4. **Cross-engine file format compatibility.** When the default build used
+   DuckDB 2.0.0 and Haybarn used 1.5.6, a new default-format database from
+   `A` could exceed Haybarn's supported storage version. Attaching an existing
+   1.5.x base file read-only (`D`) worked with either engine. Both current
+   builds use DuckDB 2.0.1 and can open each other's files.
 5. **Broader host privilege surface.** A `Prepare(path, func(ctx, *sql.DB) error)`
    helper would hand the callback an unlocked, read-write `*sql.DB` before
    `allowed_directories`, `enable_external_access=false`, or
@@ -193,10 +193,8 @@ Databento and Arrow Parquet files often store nanosecond timestamps as
   `to_json` (`JSONRows` and `JSONColumnar`, formatted as RFC 3339
   `2023-11-14T22:13:20.123456789Z`) cleanly, preserving all 9 fractional
   nanosecond digits.
-- **Comparison and function friction:** DuckDB rejects direct comparisons
-  between `TIMESTAMPTZ_NS` and standard microsecond `TIMESTAMPTZ` literals with
-  a `Binder Error` (`Cannot compare values of type TIMESTAMPTZ_NS and type
-  TIMESTAMP WITH TIME ZONE - an explicit cast is required`).
+- **Comparison:** Both pinned engines support direct comparisons between
+  `TIMESTAMPTZ_NS` columns and microsecond `TIMESTAMPTZ` literals.
 - **Recommended `SetViews` wrapper:** Expose a cleaned view using DuckDB's
   `SELECT * REPLACE (...)` to normalize `TIMESTAMPTZ_NS` columns to
   `TIMESTAMPTZ` and turn sentinel values into `NULL`:

@@ -249,8 +249,8 @@ task package VERSION=v0.0.0 ENGINE=haybarn
 Both drivers stay in `go.mod` so either build is reproducible from the lock
 file; only the selected one is compiled and linked. Each engine reads database
 files written by its own or an older storage version. Both pinned drivers bundle
-DuckDB 2.0.0 (the Haybarn pin tracks the 2.0 line, currently the
-`v2.20000.0-rc.11` release candidate), so database files interoperate between
+DuckDB 2.0.1 (the Haybarn pin tracks the 2.0 line, currently the
+`v2.20001.0-rc.3` release candidate), so database files interoperate between
 builds; see [docs/haybarn.md](docs/haybarn.md) for the version table and the
 pre-release pin rationale. Haybarn uses its own extension repository and trust
 root, which is irrelevant here because extension loading and installation are

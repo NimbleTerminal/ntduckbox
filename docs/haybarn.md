@@ -145,13 +145,13 @@ version as `MAJOR MINOR PATCH` with two digits each for minor and patch.
 
 | Driver | Pinned | Engine |
 | --- | --- | --- |
-| `github.com/duckdb/duckdb-go/v2` | `v2.20000.0` | DuckDB 2.0.0 |
-| `github.com/Query-farm-haybarn/haybarn-go/v2` | `v2.20000.0-rc.11` | Haybarn 2.0.0, built from DuckDB 2.0.0 |
+| `github.com/duckdb/duckdb-go/v2` | `v2.20001.0` | DuckDB 2.0.1 |
+| `github.com/Query-farm-haybarn/haybarn-go/v2` | `v2.20001.0-rc.3` | Haybarn 2.0.1, built from DuckDB 2.0.1 |
 
-The Haybarn pin tracks the 2.0 line so both engines run DuckDB 2.0.0 with the
+The Haybarn pin tracks the 2.0 line so both engines run DuckDB 2.0.1 with the
 same storage version and settings behavior. Haybarn 2.0 is currently a release
 candidate; this is a deliberate pre-release pin to keep engine parity with the
-default build, and it should move to a stable `v2.20000.0` tag as soon as one is
+default build, and it should move to a stable `v2.20001.0` tag as soon as one is
 published. The 2.0 line relocates the native library bindings from
 `github.com/Query-farm-haybarn/haybarn-go-bindings/lib/*` to
 `haybarn-extensions.query.farm/go/libhaybarn/*`, which `go mod tidy` records as
@@ -161,7 +161,7 @@ Dependabot opens pull requests for both drivers weekly. To move the pin by hand
 (for example to a newer RC or to the stable 2.0 tag once it ships):
 
 ```sh
-go get github.com/Query-farm-haybarn/haybarn-go/v2@v2.20000.0
+go get github.com/Query-farm-haybarn/haybarn-go/v2@v2.20001.0
 go mod tidy
 GOFLAGS=-tags=haybarn task ci
 ```
@@ -171,13 +171,13 @@ Run the preflight under both engines after any upgrade.
 ## Database file compatibility
 
 Each engine reads database files written by its own storage version or an
-older one, never a newer one. Both pinned engines are now DuckDB 2.0.0, so their
+older one, never a newer one. Both pinned engines are now DuckDB 2.0.1, so their
 database files interoperate:
 
 | File written by | Opens under default build | Opens under Haybarn build |
 | --- | --- | --- |
-| DuckDB 2.0.0 (default build) | yes | yes |
-| Haybarn 2.0.0 | yes | yes |
+| DuckDB 2.0.1 (default build) | yes | yes |
+| Haybarn 2.0.1 | yes | yes |
 | DuckDB 1.5.x / Haybarn 1.5.x | yes | yes |
 
 A newer storage version than the linked engine still fails at `Open` with an
@@ -203,7 +203,7 @@ every security setting under both engines.
 A few feature-toggle pragmas are also exposed as table functions callable inside
 a `SELECT` (for example `SELECT * FROM enable_profiling()` or
 `enable_logging()`). These are `STATEMENT_TYPE_SELECT`, so they pass the
-single-`SELECT` check, and both pinned DuckDB 2.0.0 engines reject them with
+single-`SELECT` check, and both pinned DuckDB 2.0.1 engines reject them with
 `Cannot change configuration option ... the configuration has been locked`.
 (On the older Haybarn 1.5.x line these toggles instead changed a non-critical
 session setting; moving the pin to the 2.0 line removed that divergence.)

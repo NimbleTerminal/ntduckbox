@@ -43,19 +43,15 @@ func TestSandboxFunctionGates(t *testing.T) {
 		})
 	}
 
-	// Session-setting mutators exposed as pragma table functions (for example
-	// enable_profiling(), enable_logging()) are STATEMENT_TYPE_SELECT and so pass
-	// the single-SELECT check. On DuckDB 2.0 lock_configuration rejects them; on
-	// Haybarn (DuckDB 1.5.6) enable_profiling()/enable_logging() currently change
-	// a non-critical session setting instead (a documented cross-engine
-	// divergence). Neither enables file, network, extension, or write access.
-	// This test pins the invariant that must hold on BOTH engines: none of them
-	// can reach the security-critical gates, so external file access stays off.
+	// These table functions pass the single-SELECT check. Both pinned engines
+	// reject the setting change once configuration is locked.
 	for _, q := range []string{
 		"SELECT * FROM enable_profiling()",
 		"SELECT * FROM enable_logging()",
 	} {
-		_, _ = db.Query(context.Background(), q)
+		if _, err := db.Query(context.Background(), q); err == nil {
+			t.Errorf("locked engine accepted %s", q)
+		}
 	}
 	var external string
 	if err := db.pool.QueryRowContext(context.Background(),

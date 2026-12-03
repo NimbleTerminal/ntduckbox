@@ -14,8 +14,8 @@ release may change the public API; upgrade to the newest release before
 reporting. Development builds from `main` are not supported.
 
 The `-tags haybarn` build currently pins a Haybarn 2.0 release candidate
-(`v2.20000.0-rc.11`) so both engines run DuckDB 2.0.0; the pin moves to the
-stable `v2.20000.0` tag once Haybarn publishes it. The default DuckDB build is
+(`v2.20001.0-rc.3`) so both engines run DuckDB 2.0.1; the pin moves to the
+stable `v2.20001.0` tag once Haybarn publishes it. The default DuckDB build is
 not a pre-release. See [docs/haybarn.md](docs/haybarn.md#versions).
 
 ## Reporting a vulnerability
