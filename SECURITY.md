@@ -7,6 +7,11 @@ vulnerability in this project. The full boundary and its limits are described in
 the [security considerations](README.md#security-considerations) section of the
 README.
 
+The supported SQL boundary uses the native CGO engine. Browser hosts using
+ntshim should keep SQL host-authored and bind caller values as parameters.
+The [Wasm feasibility report](docs/wasm-boundary.md) describes worker
+isolation, data registration and CSP for browser deployments.
+
 ## Supported versions
 
 Only the latest tagged release receives security fixes. Before 1.0, each minor

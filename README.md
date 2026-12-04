@@ -349,6 +349,9 @@ handling, and `VALUES`-view patterns.
 
 ## Security considerations
 
+The guarantees below apply to native builds. For DuckDB-Wasm and Haybarn-Wasm,
+see the [browser feasibility report](docs/wasm-boundary.md).
+
 The untrusted input is SQL supplied through this library or its MCP tools. The
 host application, database files, allowlisted directories, DuckDB engine and
 native dependencies must be trusted. Do not expose underlying DuckDB connections
