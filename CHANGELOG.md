@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+ * Preserve the configured time zone and Gregorian calendar when the connection pool replaces a connection.
+
  * 2026-12-03: Update the default DuckDB driver to `v2.20001.0`, MCP Go to `v1.7.0`, and indirect Go dependencies.
 
  * Pin the Haybarn engine to the 2.0 line (`v2.20001.0-rc.3`, built from DuckDB 2.0.1) so both builds run the same DuckDB major: database files now interoperate between the default and Haybarn builds, and the `enable_profiling()` / `enable_logging()` session-setting divergence present on the older Haybarn 1.5.x line is gone (both engines now reject them under `lock_configuration`). This is a deliberate pre-release pin for engine parity and should move to a stable `v2.20001.0` tag once published. The 2.0 line relocates the native library bindings to `haybarn-extensions.query.farm/go/libhaybarn/*`.

@@ -235,9 +235,10 @@ func Open(opts Options) (*DB, error) {
 		searchPath = strings.Join(searchSchemas, ",")
 		setup = append(setup, "SET search_path = "+literal(searchPath))
 	}
+	// Set database-wide defaults so replacement connections inherit both settings after lockdown.
 	setup = append(setup,
-		"SET Calendar = 'gregorian'",
-		"SET TimeZone = "+literal(opts.TimeZone),
+		"SET GLOBAL Calendar = 'gregorian'",
+		"SET GLOBAL TimeZone = "+literal(opts.TimeZone),
 		"SET temp_directory = ''",
 		"SET allowed_directories = ["+strings.Join(dirs, ",")+"]",
 		"SET allowed_paths = []", "SET allowed_configs = []",

@@ -1631,20 +1631,29 @@ func TestTimeZoneCalendarAndJSONTimestamps(t *testing.T) {
 	if err != nil || gotNYCSV != "tstz\n2026-09-01 04:01:42.622909-04\n" {
 		t.Fatalf("America/New_York CSV: %q %v", gotNYCSV, err)
 	}
-	conn, err := dbNY.pool.Conn(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	dbNY.rollback(conn)
-	_ = conn.Close()
-	gotNYAfter, err := dbNY.QueryFormat(ctx, `SELECT TIMESTAMPTZ '2026-09-01 08:01:42.622909Z' AS tstz`, JSONRows)
-	if err != nil || gotNYAfter != `[{"tstz":"2026-09-01T04:01:42.622909-04:00"}]` {
-		t.Fatalf("America/New_York after connection replacement: %s %v", gotNYAfter, err)
+	// Check both databases so the host's default zone cannot mask a lost setting.
+	for _, tc := range []struct {
+		db   *DB
+		want string
+	}{
+		{dbUTC, "2026-09-01T08:01:42.622909Z"},
+		{dbNY, "2026-09-01T04:01:42.622909-04:00"},
+	} {
+		conn, err := tc.db.pool.Conn(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		tc.db.rollback(conn)
+		_ = conn.Close()
+		got, err := tc.db.QueryFormat(ctx, `SELECT TIMESTAMPTZ '2026-09-01 08:01:42.622909Z' AS tstz, current_setting('Calendar')::VARCHAR AS cal`, JSONRows)
+		if err != nil || got != `[{"tstz":"`+tc.want+`","cal":"gregorian"}]` {
+			t.Fatalf("%s after connection replacement: %s %v", tc.db.opts.TimeZone, got, err)
+		}
 	}
 
 	// A DESCRIBE failure inside queryJSON must return the underlying error
 	// directly rather than running the fallback query on an aborted transaction.
-	conn, err = dbNY.conn(ctx)
+	conn, err := dbNY.conn(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
