@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## v0.4.0 (2026-12-11)
 
  * Preserve the configured time zone and Gregorian calendar when the connection pool replaces a connection.
  * Include the full `docs/` tree in release archives, update `docs/haybarn.md` for Haybarn 2.0 platform targets, and record the DuckDB-Wasm and Haybarn-Wasm browser SQL boundary feasibility probe in `docs/wasm-boundary.md`.
