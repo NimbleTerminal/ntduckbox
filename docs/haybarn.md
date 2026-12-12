@@ -92,9 +92,10 @@ fmt.Println(ntduckbox.Engine) // "haybarn"
 ```
 
 Requirements are the same as the default build: Go 1.26+, `CGO_ENABLED=1`, and a
-C/C++ toolchain. The Haybarn bindings bundle static libraries for linux/amd64,
-linux/arm64, darwin/amd64, darwin/arm64, and windows/amd64, the same platforms
-as upstream. No Haybarn installation is needed.
+C/C++ toolchain. The Haybarn 2.0 bindings bundle static libraries for
+linux/amd64 (`x86-64-v3` / AVX2), linux/arm64, darwin/arm64, and windows/amd64;
+Haybarn 2.0 ships no Intel macOS (`darwin/amd64`) prebuilt binary, whereas the
+default DuckDB build does. No Haybarn installation is needed.
 
 `go mod download` fetches both drivers' module metadata. The per-platform native
 library modules are only downloaded for the platform you build on.
