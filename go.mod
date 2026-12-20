@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/Query-farm-haybarn/haybarn-go/v2 v2.20001.0-rc.3
 	github.com/duckdb/duckdb-go/v2 v2.20001.0
-	github.com/mark3labs/mcp-go v1.7.0
+	github.com/mark3labs/mcp-go v1.10.0
 )
 
 require (
@@ -32,6 +32,7 @@ require (
 	golang.org/x/exp v0.0.0-20261201173642-769317750722 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/time v0.14.0 // indirect
 	haybarn-extensions.query.farm/go/libhaybarn/darwin-arm64 v0.20001.0-rc.3 // indirect
 	haybarn-extensions.query.farm/go/libhaybarn/linux-amd64 v0.20001.0-rc.3 // indirect
 	haybarn-extensions.query.farm/go/libhaybarn/linux-arm64 v0.20001.0-rc.3 // indirect
