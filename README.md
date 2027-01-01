@@ -28,10 +28,18 @@ native engine library; a separate DuckDB or Haybarn installation is not required
 The only direct dependencies are the two engine drivers, of which exactly one is
 linked, and `github.com/mark3labs/mcp-go`.
 
-Once the module is published:
+```sh
+go get nimbleterminal.dev/ntduckbox                          # the library
+go install nimbleterminal.dev/ntduckbox/cmd/ntduckbox@latest # the MCP server
+```
+
+Releases after v0.4.0 also have the MCP server prebuilt for Linux amd64 and macOS
+arm64, on the [releases page](https://github.com/NimbleTerminal/ntduckbox/releases).
+The macOS programs are signed and notarized. Every archive has a signed build
+provenance attestation, which shows that this repository's workflow built it:
 
 ```sh
-go get nimbleterminal.dev/ntduckbox
+gh attestation verify ntduckbox_<version>_<platform>.tar.gz --repo NimbleTerminal/ntduckbox
 ```
 
 For this checkout, run `task ci` and `task build` as described under
@@ -482,9 +490,16 @@ Repository development boundaries are in [AGENTS.md](AGENTS.md).
 ## Releases
 
 A pushed stable `vX.Y.Z` tag triggers CI. After every matrix job succeeds, the
-workflow publishes Linux amd64 and macOS arm64 CLI archives for both engines
-(Haybarn archives carry a `_haybarn` suffix) plus `SHA256SUMS` to GitHub Releases. Only that job has repository write permission. Ordinary
-branch builds and pull requests run checks without publishing.
+workflow signs and notarizes the macOS programs, attests every archive, and publishes
+Linux amd64 and macOS arm64 CLI archives for both engines (Haybarn archives carry a
+`_haybarn` suffix) plus `SHA256SUMS` to GitHub Releases. If signing fails, nothing is
+published. Only the publishing job has repository write permission, and only the
+signing job has the signing secrets. Ordinary branch builds and pull requests run
+checks without publishing. To try the signing without a release, run the CI workflow
+by hand.
+
+The signing job needs the organization secrets `MACOS_SIGN_P12`, `MACOS_SIGN_PASSWORD`,
+`MACOS_NOTARY_KEY`, `MACOS_NOTARY_KEY_ID`, and `MACOS_NOTARY_ISSUER_ID`.
 
 Before tagging, move the relevant changelog entries into a dated version section
 and run `task ci`. To inspect an archive locally without publishing:
@@ -496,8 +511,8 @@ task package VERSION=v0.0.0
 Archives in `dist/` contain the native binary, README, changelog, license,
 security policy, contributor guidance, Code of Conduct, and the guides in
 `docs/`. Relative documentation links retain the repository layout.
-The package task injects the tag into MCP server metadata; local builds report
-`dev`. Hosted release publication requires GitHub Actions to be enabled on the
+The package task injects the tag into MCP server metadata; `go install` builds report
+the version Go records. Hosted release publication requires GitHub Actions to be enabled on the
 repository. The vanity module path must also resolve to this repository before
 external users can install it through `go get`.
 

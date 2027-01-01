@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Unreleased
+
+ * Sign and notarize the macOS programs in the release archives, and record a signed build provenance attestation for every archive. A release stops if signing fails. The archives of v0.4.0 and earlier had neither, and are no longer published; their tags remain.
+ * The CLI reports the version that Go records from the tag, so a binary from `go install` no longer says `dev`.
+
 ## v0.4.0 (2026-12-11)
 
  * Preserve the configured time zone and Gregorian calendar when the connection pool replaces a connection.

@@ -225,4 +225,5 @@ Note that ntduckbox's release archives link the engine statically through the
 Go bindings module. Haybarn's own GPG signatures and provenance attestations
 cover Haybarn's artifacts, not these archives. For ntduckbox, the engine's
 integrity is established by Go module checksums in `go.sum` and the Go checksum
-database, and the archives are covered by the published `SHA256SUMS`.
+database, and the archives are covered by the published `SHA256SUMS` and by this
+repository's own build provenance attestations.

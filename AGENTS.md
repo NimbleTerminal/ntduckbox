@@ -6,7 +6,8 @@ Read README.md for the public contract and threat model.
 ## Structure and boundaries
 
 - The root Go module is the library. `cmd/ntduckbox` is the STDIO demo/server
-  in the same module; `scripts/package.sh` builds native release archives.
+  in the same module; `scripts/package.sh` builds native release archives, and
+  `scripts/sign-macos.sh` signs and notarizes the macOS ones.
 - DuckDB uses CGO. Preserve native builds with the pinned driver and bundled
   bindings; do not copy pure-Go or WASM build assumptions from sibling projects.
 - `engine_duckdb.go` and `engine_haybarn.go` are the only files that import an
@@ -57,8 +58,9 @@ Read README.md for the public contract and threat model.
   Go coverage guides the wrapper, not DuckDB's native CGO implementation. Input
   size and execution deadlines limit workloads, but native preparation is not
   cancellable; a hung worker can still reach the overall Go test timeout.
-- Run `actionlint .github/workflows/ci.yml` and `sh -n scripts/package.sh` when
-  changing automation. `task package VERSION=v0.0.0` tests packaging locally.
+- Run `actionlint .github/workflows/ci.yml` and `shellcheck scripts/*.sh` when
+  changing automation. `task package VERSION=v0.0.0` tests packaging locally. A
+  manual run of the CI workflow also signs the macOS archives, and publishes nothing.
 - GitHub Actions runs Go 1.26 and stable on Linux amd64 and macOS arm64, plus the
   Haybarn engine on stable. Report local checks separately from hosted CI; local
   success is not a hosted CI run.
@@ -71,9 +73,11 @@ Use short dated changelog entries, marking unreleased work clearly and calling
 out breaking API changes. Do not broaden the documented sandbox guarantees.
 
 The Git tag is the release version. The package task injects it into the CLI's
-MCP server metadata; ordinary development builds report `dev`. Do not hand-bump
-that default. Pushing a stable `vX.Y.Z` tag runs all CI jobs, then publishes native
-CLI archives and SHA256SUMS through GitHub Releases. Update the changelog before
-an explicitly requested release. Editing documentation or workflows does not
-itself authorize tagging or publishing. Only the release job has contents-write
-permission; pull requests must retain read-only permissions.
+MCP server metadata; `go install` builds report the version Go records. Pushing a
+stable `vX.Y.Z` tag runs all CI jobs, signs and notarizes the macOS programs, attests
+every archive, then publishes the archives and SHA256SUMS through GitHub Releases.
+We do not publish unsigned programs, so a release stops when signing fails. Update
+the changelog before an explicitly requested release. Editing documentation or
+workflows does not itself authorize tagging or publishing. Only the release job has
+contents-write permission, and only the sign job has the signing secrets; pull
+requests must retain read-only permissions.

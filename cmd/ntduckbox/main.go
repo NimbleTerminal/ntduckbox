@@ -5,6 +5,7 @@ import (
 	"flag"
 	"log/slog"
 	"os"
+	"runtime/debug"
 	"time"
 
 	"github.com/mark3labs/mcp-go/server"
@@ -14,7 +15,19 @@ import (
 type directories []string
 
 // Release packaging sets version from the Git tag through -ldflags.
-var version = "dev"
+var version string
+
+// programVersion returns the version set by packaging, or else the one that Go
+// recorded: the tag for "go install ...@vX.Y.Z", and "dev" when there is none.
+func programVersion(packaged string, info *debug.BuildInfo, ok bool) string {
+	switch {
+	case packaged != "":
+		return packaged
+	case !ok || info.Main.Version == "" || info.Main.Version == "(devel)":
+		return "dev"
+	}
+	return info.Main.Version
+}
 
 func (d *directories) String() string         { return "" }
 func (d *directories) Set(value string) error { *d = append(*d, value); return nil }
@@ -44,6 +57,8 @@ func serve(opts ntduckbox.Options) error {
 		return err
 	}
 	defer db.Close()
+	info, ok := debug.ReadBuildInfo()
+	version := programVersion(version, info, ok)
 	s := server.NewMCPServer("ntduckbox", version, server.WithToolCapabilities(false))
 	if err := db.RegisterTools(s); err != nil {
 		return err
