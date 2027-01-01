@@ -492,9 +492,10 @@ Repository development boundaries are in [AGENTS.md](AGENTS.md).
 A pushed stable `vX.Y.Z` tag triggers CI. After every matrix job succeeds, the
 workflow signs and notarizes the macOS programs, attests every archive, and publishes
 Linux amd64 and macOS arm64 CLI archives for both engines (Haybarn archives carry a
-`_haybarn` suffix) plus `SHA256SUMS` to GitHub Releases. If signing fails, nothing is
-published. Only the publishing job has repository write permission, and only the
-signing job has the signing secrets. Ordinary branch builds and pull requests run
+`_haybarn` suffix) plus `SHA256SUMS` to GitHub Releases. If signing fails, or macOS
+refuses a signed program, nothing is published. Only the publishing job has repository
+write permission, and only the signing job, which runs on Linux, has the signing
+secrets. Ordinary branch builds and pull requests run
 checks without publishing. To try the signing without a release, run the CI workflow
 by hand.
 

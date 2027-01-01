@@ -1,6 +1,8 @@
 #!/bin/sh
 # Build on the target OS/architecture: the native engine requires CGO.
 # NTDUCKBOX_ENGINE selects duckdb (default) or haybarn.
+# NTDUCKBOX_UNSIGNED=1 leaves a macOS program without any signature, ready for
+# scripts/sign-macos.sh. Such a program does not start until it is signed.
 set -eu
 version=${NTDUCKBOX_VERSION:?Set NTDUCKBOX_VERSION to vX.Y.Z}
 if ! printf '%s\n' "$version" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
@@ -23,6 +25,10 @@ archive="ntduckbox_${version}_${platform}_${arch}${suffix}"
 rm -rf "dist/$archive"
 mkdir -p "dist/$archive"
 CGO_ENABLED=1 GOWORK=off go build -mod=readonly -trimpath -tags "$tags" -ldflags "-X main.version=$version" -o "dist/$archive/ntduckbox" ./cmd/ntduckbox
+if [ "$platform" = darwin ] && [ "${NTDUCKBOX_UNSIGNED:-}" = 1 ]; then
+    # quill cannot replace the signature that Apple's linker adds.
+    codesign --remove-signature "dist/$archive/ntduckbox"
+fi
 cp LICENSE README.md CHANGELOG.md SECURITY.md AGENTS.md CODE_OF_CONDUCT.md "dist/$archive/"
 cp -R docs "dist/$archive/"
 tar -czf "dist/$archive.tar.gz" -C dist "$archive"

@@ -7,7 +7,8 @@ Read README.md for the public contract and threat model.
 
 - The root Go module is the library. `cmd/ntduckbox` is the STDIO demo/server
   in the same module; `scripts/package.sh` builds native release archives, and
-  `scripts/sign-macos.sh` signs and notarizes the macOS ones.
+  `scripts/sign-macos.sh` signs and notarizes the macOS ones, on Linux.
+  `scripts/verify-macos.sh` then asks macOS about them, on a Mac without secrets.
 - DuckDB uses CGO. Preserve native builds with the pinned driver and bundled
   bindings; do not copy pure-Go or WASM build assumptions from sibling projects.
 - `engine_duckdb.go` and `engine_haybarn.go` are the only files that import an

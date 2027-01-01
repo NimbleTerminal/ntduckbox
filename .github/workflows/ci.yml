@@ -62,6 +62,7 @@ jobs:
         if: (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && matrix.go == '1.27.x'
         env:
           VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v0.0.0' }}
+          NTDUCKBOX_UNSIGNED: '1' # the sign job signs the macOS programs
         run: |
           task package ENGINE=duckdb
           task package ENGINE=haybarn
@@ -74,14 +75,16 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # The only job with the signing secrets. It can't write to the repository, and
-  # it stays on GitHub's own Mac.
+  # The only job with the signing secrets. It can't write to the repository. It
+  # runs on Linux, so it never waits for a Mac.
   sign:
     name: Sign and notarize the macOS program
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     needs: check
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
+    outputs:
+      sums: ${{ steps.sums.outputs.sums }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -102,13 +105,12 @@ jobs:
           MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
           MACOS_NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
         run: scripts/sign-macos.sh dist/*.tar.gz
-      - name: Start the signed programs
+      # So that later jobs can tell that they hold these archives and no others.
+      - name: Record the checksums
+        id: sums
+        working-directory: dist
         run: |
-          for archive in dist/*.tar.gz; do
-            rm -rf run && mkdir run
-            tar -xzf "$archive" -C run --strip-components 1
-            ./run/ntduckbox </dev/null
-          done
+          { echo 'sums<<END'; sha256sum ./*.tar.gz; echo END; } >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signed-macos-15
@@ -116,10 +118,27 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # No secrets here, so this may run on the Mac that MACOS_RUNNER names.
+  verify:
+    name: Verify the macOS program
+    needs: sign
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-15' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-macos-15
+          path: dist
+      - name: Ask macOS about the signed programs
+        run: scripts/verify-macos.sh dist/*.tar.gz
+
   release:
     name: Publish tagged CLI release
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: [check, sign]
+    needs: [check, sign, verify]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -135,6 +154,11 @@ jobs:
         with:
           name: signed-macos-15
           path: dist
+      - name: Check that the signed archives are the ones from the sign job
+        working-directory: dist
+        env:
+          SUMS: ${{ needs.sign.outputs.sums }}
+        run: printf '%s\n' "$SUMS" | sha256sum --strict -c -
       - name: Write the checksums
         working-directory: dist
         run: |
