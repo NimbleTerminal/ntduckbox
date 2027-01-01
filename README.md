@@ -22,7 +22,7 @@ considerations](#security-considerations) for the scope of the restrictions, and
 
 ## Install
 
-Requires Go 1.26+, CGO, and a C/C++ toolchain supported by
+Requires Go 1.27+, CGO, and a C/C++ toolchain supported by
 [DuckDB's Go driver](https://github.com/duckdb/duckdb-go). The driver bundles the
 native engine library; a separate DuckDB or Haybarn installation is not required.
 The only direct dependencies are the two engine drivers, of which exactly one is
@@ -460,7 +460,7 @@ race tests, vet, and native builds. `task fmt`, `task go-tidy`, `task test`,
 `task test-race`, `task vet`, and `task build` are also available separately.
 Go commands can be run directly with `GOWORK=off CGO_ENABLED=1`.
 
-GitHub Actions runs the preflight on Linux amd64 and macOS arm64 with Go 1.26
+GitHub Actions runs the preflight on Linux amd64 and macOS arm64 with Go 1.27
 and the current stable Go release, and repeats the race tests, vet, and build
 against the Haybarn engine on stable Go. CGO requires building on each native runner;
 this project does not claim pure-Go or WASM support. Dependabot checks Go modules

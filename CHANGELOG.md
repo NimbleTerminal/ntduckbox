@@ -4,6 +4,8 @@
 
  * Sign and notarize the macOS programs in the release archives, and record a signed build provenance attestation for every archive. A release stops if signing fails. The archives of v0.4.0 and earlier had neither, and are no longer published; their tags remain.
  * The CLI reports the version that Go records from the tag, so a binary from `go install` no longer says `dev`.
+ * Require Go 1.27, up from 1.26.
+ * Update MCP Go to `v1.10.0` and indirect Go dependencies. The engines stay at DuckDB 2.0.1 and Haybarn 2.0.1-rc3, the newest of each.
 
 ## v0.4.0 (2026-12-11)
 

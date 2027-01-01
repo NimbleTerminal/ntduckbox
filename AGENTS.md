@@ -44,7 +44,7 @@ Read README.md for the public contract and threat model.
 ## Validation
 
 - `task ci` checks formatting, module tidiness and checksums, whitespace, uncached
-  race tests, vet, and native builds. It requires Go 1.26+, Task, Git, a POSIX shell,
+  race tests, vet, and native builds. It requires Go 1.27+, Task, Git, a POSIX shell,
   and a CGO-capable C/C++ toolchain. No separate DuckDB install is needed.
 - Use `task test -- -run TestLockdown -v` for focused security checks. Changes to
   SQL validation or settings need both public API and underlying engine tests.
@@ -61,7 +61,7 @@ Read README.md for the public contract and threat model.
 - Run `actionlint .github/workflows/ci.yml` and `shellcheck scripts/*.sh` when
   changing automation. `task package VERSION=v0.0.0` tests packaging locally. A
   manual run of the CI workflow also signs the macOS archives, and publishes nothing.
-- GitHub Actions runs Go 1.26 and stable on Linux amd64 and macOS arm64, plus the
+- GitHub Actions runs Go 1.27 and stable on Linux amd64 and macOS arm64, plus the
   Haybarn engine on stable. Report local checks separately from hosted CI; local
   success is not a hosted CI run.
 
